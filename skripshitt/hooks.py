@@ -52,7 +52,10 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {
+	"Issue": "public/js/issue.js",
+	"Material Request": "public/js/material_request.js",
+}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_kanban_js = {"doctype" : "public/js/doctype_kanban.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -159,13 +162,60 @@ app_license = "mit"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Material Request": {
+		"before_validate": "skripshitt.controllers.material_request.validate_fsm",
+		"before_submit": "skripshitt.controllers.material_request.before_submit_fsm",
+	},
+	"Stock Entry": {
+		"on_submit": "skripshitt.controllers.stock_entry.auto_complete_material_request",
+	},
+}
+
+fixtures = [
+	{
+		"dt": "Custom Field",
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"Issue-custom_asset_id",
+					"Material Request-custom_issue_link",
+					"Material Request-workflow_state",
+				],
+			]
+		],
+	},
+	{
+		"dt": "Workflow",
+		"filters": [["name", "in", ["FSM Material Request Maintenance-Inventory"]]],
+	},
+	{
+		"dt": "Workflow State",
+		"filters": [
+			[
+				"name",
+				"in",
+				["Draft", "Pending Approval", "Approved", "Rejected", "Completed"],
+			]
+		],
+	},
+	{
+		"dt": "Workflow Action Master",
+		"filters": [
+			["name", "in", ["Submit for Approval", "Approve", "Reject"]]
+		],
+	},
+	{
+		"dt": "Role",
+		"filters": [["name", "in", ["Operational Manager"]]],
+	},
+	{
+		"dt": "Custom DocPerm",
+		"filters": [["parent", "in", ["Material Request", "Issue", "Stock Entry"]]],
+	},
+]
 
 # Scheduled Tasks
 # ---------------
