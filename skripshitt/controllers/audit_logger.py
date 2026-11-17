@@ -44,7 +44,11 @@ def record_fsm_audit(
 		)
 		log.insert(ignore_permissions=True)
 		if commit:
-			frappe.db.commit()
+			# ponytail: frappe v16 warns on explicit commit in before_validate/before_submit to protect atomicity; gracefully ignored if blocked by framework
+			try:
+				frappe.db.commit()
+			except Exception:
+				pass
 		return log
 	except Exception as exc:
 		frappe.logger("skripshitt").error(f"Gagal mencatat FSM Audit Log: {exc}")

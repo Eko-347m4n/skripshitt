@@ -463,7 +463,7 @@ def run_fsm_benchmark():
 	max_latency = max(r["latency_ms"] for r in results)
 	avg_latency = sum(r["latency_ms"] for r in results) / len(results)
 
-	report_path = "/home/yi/SKRIPSHIT/SEMPRO/scripts/hasil_uji_blackbox_fsm.json"
+	report_path = "/home/yi/SKRIPSHIT/OTW SEMHAS/scripts/hasil_uji_blackbox_fsm.json"
 	summary = {
 		"timestamp": datetime.now().isoformat(),
 		"bench_dir": "/home/yi/frappe-bench-skripsi",
@@ -629,6 +629,64 @@ def check_docs():
 	frappe.db.commit()
 	print("=== SELURUH DOKUMEN PILOT TEST TERVERIFIKASI & SIAP SCREENSHOT ===")
 	return True
+
+
+def audit_system_state():
+	"""Audit mendalam status sistem Frappe untuk perbandingan dua arah dengan plan"""
+	print("=" * 80)
+	print("AUDIT SISTEM FRAPPE & MARIADB UNTUK DOKUMENTASI DUA ARAH")
+	print("=" * 80)
+
+	print("1. Installed Apps:", frappe.get_installed_apps())
+	print("2. Server Script Enabled Conf:", frappe.conf.get("server_script_enabled"))
+
+	# Custom DocType
+	custom_dts = frappe.get_all("DocType", filters={"module": "Maintenance Inventory Integration"}, fields=["name"])
+	print("\n3. Custom DocTypes in Module Maintenance Inventory Integration:")
+	for d in custom_dts:
+		print(f"   - {d.name}")
+
+	# Custom Fields
+	cfs = frappe.get_all("Custom Field", filters={"dt": ["in", ["Issue", "Material Request", "Stock Entry"]]}, fields=["name", "dt", "fieldname", "fieldtype", "options"])
+	print("\n4. Custom Fields:")
+	for cf in cfs:
+		print(f"   - {cf.dt}.{cf.fieldname} ({cf.fieldtype} -> {cf.options})")
+
+	# Workflow
+	wfs = frappe.get_all("Workflow", filters={"document_type": "Material Request"}, fields=["name", "is_active", "workflow_state_field"])
+	print("\n5. Workflows for Material Request:")
+	for w in wfs:
+		wf_doc = frappe.get_doc("Workflow", w.name)
+		print(f"   Workflow: {w.name} (Active: {w.is_active}, State Field: {w.workflow_state_field})")
+		print("   States:")
+		for s in wf_doc.states:
+			print(f"     * State: {s.state} | docstatus: {s.doc_status} | allow_edit: {s.allow_edit}")
+		print("   Transitions:")
+		for t in wf_doc.transitions:
+			print(f"     * Action: {t.action} | {t.state} -> {t.next_state} | Allowed: {t.allowed}")
+
+	# Custom DocPerm
+	cdps = frappe.get_all("Custom DocPerm", filters={"parent": "Material Request"}, fields=["role", "permlevel", "read", "write", "submit", "cancel"])
+	print("\n6. Custom DocPerm for Material Request:")
+	for c in cdps:
+		print(f"   - {c.role}: permlevel={c.permlevel}, read={c.read}, write={c.write}, submit={c.submit}, cancel={c.cancel}")
+
+	# FSM Audit Log
+	fsm_cnt = frappe.db.count("FSM Audit Log")
+	print(f"\n7. FSM Audit Log total records: {fsm_cnt}")
+	recent_logs = frappe.get_all("FSM Audit Log", fields=["name", "event_type", "item_code", "status", "latency_ms", "user", "creation"], order_by="creation desc", limit=5)
+	for rl in recent_logs:
+		print(f"   * {rl.name} | {rl.event_type} | {rl.item_code} | status={rl.status} | {rl.latency_ms}ms | user={rl.user} | {rl.creation}")
+
+	# Bins in Stores - PTX
+	bins = frappe.get_all("Bin", filters={"warehouse": "Stores - PTX"}, fields=["item_code", "actual_qty"], limit=10)
+	print("\n8. Sample Bins in Stores - PTX:")
+	for b in bins:
+		print(f"   - {b.item_code}: {b.actual_qty} Unit")
+
+	print("=" * 80)
+	return True
+
 
 
 
