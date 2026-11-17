@@ -463,11 +463,16 @@ def run_fsm_benchmark():
 	max_latency = max(r["latency_ms"] for r in results)
 	avg_latency = sum(r["latency_ms"] for r in results) / len(results)
 
-	report_path = "/home/yi/SKRIPSHIT/OTW SEMHAS/scripts/hasil_uji_blackbox_fsm.json"
+	local_scripts_dir = "/home/yi/SKRIPSHIT/OTW SEMHAS/scripts"
+	if os.path.exists(local_scripts_dir):
+		report_path = os.path.join(local_scripts_dir, "hasil_uji_blackbox_fsm.json")
+	else:
+		report_path = os.path.abspath(frappe.get_site_path("private", "hasil_uji_blackbox_fsm.json"))
+
 	summary = {
 		"timestamp": datetime.now().isoformat(),
-		"bench_dir": "/home/yi/frappe-bench-skripsi",
-		"site": "skripsi",
+		"bench_dir": frappe.utils.get_bench_path() if hasattr(frappe.utils, "get_bench_path") else os.getcwd(),
+		"site": frappe.local.site or "skripsi",
 		"installed_apps": frappe.get_installed_apps(),
 		"all_passed": all_passed,
 		"total_scenarios": len(results),
