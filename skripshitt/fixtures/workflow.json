@@ -109,7 +109,7 @@
     "allow_self_approval": 1,
     "allowed": "Operational Manager",
     "condition": null,
-    "next_state": "Draft",
+    "next_state": "Rejected",
     "send_email_to_creator": 0,
     "state": "Pending Approval",
     "transition_tasks": null,

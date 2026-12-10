@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Copyright (c) 2026, Eko Aji Wicaksono and contributors
 # For license information, please see license.txt
 
@@ -7,8 +6,12 @@ import os
 import sys
 import time
 from datetime import datetime
+
+# pyrefly: ignore[missing-import]
 import frappe
 from erpnext.stock.doctype.material_request.material_request import make_stock_entry
+
+# pyrefly: ignore[missing-import]
 from frappe.model.workflow import (
 	WorkflowPermissionError,
 	WorkflowTransitionError,
@@ -110,7 +113,6 @@ def run_fsm_benchmark():
 	# -------------------------------------------------------------------------
 	# TC-POS-01: Siklus Normal 4 Tahap
 	# -------------------------------------------------------------------------
-	t_start = time.perf_counter()
 	frappe.set_user("teknisi1@ptx.local")
 	issue_doc = frappe.get_doc(
 		{
@@ -616,7 +618,7 @@ def check_docs():
 		mr1.docstatus = 1
 		mr1.custom_issue_link = "ISS-2026-00001"
 		mr1.save(ignore_permissions=True)
-		
+
 		# Tambahkan komentar kronologis audit trail jika belum ada
 		existing_comments = frappe.get_all("Comment", filters={"reference_doctype": "Material Request", "reference_name": "MAT-MR-2026-00001"}, fields=["content"])
 		comment_texts = [c.content for c in existing_comments]
@@ -628,7 +630,7 @@ def check_docs():
 
 	# 4. Pastikan MAT-STE-2026-00002 untuk Tahap 4 (Submitted)
 	if frappe.db.exists("Stock Entry", "MAT-STE-2026-00002"):
-		se2 = frappe.get_doc("Stock Entry", "MAT-STE-2026-00002")
+		frappe.get_doc("Stock Entry", "MAT-STE-2026-00002")
 		print("  [OK] Stock Entry MAT-STE-2026-00002 (Submitted, Material Issue) siap.")
 
 	frappe.db.commit()

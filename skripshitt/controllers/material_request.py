@@ -1,10 +1,11 @@
-# -*- coding: utf-8 -*-
 # Copyright (c) 2026, Eko Aji Wicaksono and contributors
 # For license information, please see license.txt
 
 import time
+
 import frappe
 from frappe import _
+
 from skripshitt.controllers.audit_logger import record_fsm_audit
 
 
@@ -12,7 +13,7 @@ def validate_fsm(doc, method=None):
 	"""
 	Lapis 2 Dual-Layer Integrity Gate: FSM Transition Gate
 	Pemicu Kejadian (Hook): before_validate pada DocType Material Request
-	
+
 	Fungsi:
 	1. Memvalidasi nilai batas bawah kuantitas Rk > 0 (Boundary Value Analysis sisi peladen).
 	2. Mengintersepsi aksi transisi saat dokumen beralih ke 'Pending Approval' atau 'Approved'.
@@ -42,13 +43,16 @@ def validate_fsm(doc, method=None):
 
 	# 2. Evaluasi Guard Condition FSM pada State Transisi
 	if doc.workflow_state in ("Pending Approval", "Approved"):
-		for item in doc.items:
+		first_actual_qty = 0.0
+		for idx, item in enumerate(doc.items):
 			wh = item.warehouse or "Stores - PTX"
 			stok_aktual = frappe.db.get_value(
 				"Bin",
 				{"item_code": item.item_code, "warehouse": wh},
 				"actual_qty",
 			) or 0.0
+			if idx == 0:
+				first_actual_qty = stok_aktual
 
 			jumlah_diminta = item.qty
 
@@ -86,9 +90,9 @@ def validate_fsm(doc, method=None):
 			item_code=first_item.item_code if first_item else None,
 			requested_qty=first_item.qty if first_item else 0.0,
 			warehouse=first_item.warehouse if first_item else None,
-			actual_qty=stok_aktual if first_item else 0.0,
+			actual_qty=first_actual_qty if first_item else 0.0,
 			latency_ms=latency_ms,
-			message=f"Validasi FSM Berhasil: V(Ik, Rk) = 1. Seluruh suku cadang mencukupi di gudang.",
+			message="Validasi FSM Berhasil: V(Ik, Rk) = 1. Seluruh suku cadang mencukupi di gudang.",
 			commit=False,
 		)
 
@@ -97,7 +101,7 @@ def before_submit_fsm(doc, method=None):
 	"""
 	Lapis 2 Final Security Gate: Otorisasi RBAC & Validasi Final Sebelum Submit
 	Pemicu Kejadian (Hook): before_submit pada DocType Material Request
-	
+
 	Fungsi:
 	1. Python Security Guard: Memblokir direct submission oleh pengguna non-Manager (RBAC enforcement di peladen).
 	2. Pengecekan ulang ketersediaan stok fisik MariaDB sebelum dokumen resmi terkunci (docstatus = 1).

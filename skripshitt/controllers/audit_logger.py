@@ -1,19 +1,19 @@
-# -*- coding: utf-8 -*-
 # Copyright (c) 2026, Eko Aji Wicaksono and contributors
 # For license information, please see license.txt
 
 import time
+
 import frappe
 
 
 def record_fsm_audit(
 	event_type: str,
 	status: str,
-	material_request: str = None,
-	workflow_state: str = None,
-	item_code: str = None,
+	material_request: str | None = None,
+	workflow_state: str | None = None,
+	item_code: str | None = None,
 	requested_qty: float = 0.0,
-	warehouse: str = None,
+	warehouse: str | None = None,
 	actual_qty: float = 0.0,
 	latency_ms: float = 0.0,
 	message: str = "",

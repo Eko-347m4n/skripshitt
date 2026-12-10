@@ -63,3 +63,11 @@ typing-modules = ["frappe.types.DF"]
 quote-style = "double"
 indent-style = "tab"
 docstring-code-format = true
+
+[tool.pyrefly]
+python-interpreter-path = "../../env/bin/python"
+search-path = [
+    ".",
+    "../frappe",
+    "../erpnext",
+]
