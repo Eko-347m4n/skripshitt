@@ -5,3 +5,4 @@
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
 skripshitt.patches.grant_support_and_asset_perms
+skripshitt.patches.grant_stock_settings_perms
